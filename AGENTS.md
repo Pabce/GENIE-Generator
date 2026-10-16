@@ -20,6 +20,12 @@ Check the current branch and working tree before relying on its dated snapshot.
 
 ## Build and scientific checks
 
+- M5 development is now on `maid-dev`. Source
+  `/Users/pbarham/opt/genie-dev/setup_m5.sh` in a fresh bash/zsh shell before use.
+  Run `./build_m5.sh` for incremental builds (logs in `build/m5/`), or add
+  `--configure` to refresh local dependency settings. Do not run `make clean`
+  merely to resume a failed build. See the context document for verified checks.
+
 - Resolve `GENIE`, `GXMLPATH`, executable paths, library paths, and configuration
   from the intended checkout before running. `/usr/local/bin/gevgen` is not proof
   that this checkout has been built. Use explicit checkout binaries for checks.

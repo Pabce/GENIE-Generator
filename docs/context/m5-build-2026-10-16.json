@@ -1,0 +1,182 @@
+{
+  "verified_at_utc": "2026-10-16T13:50:38.608901+00:00",
+  "host": "M5 / pbarham-m5-2",
+  "checkout": "/Users/pbarham/opt/genie-dev",
+  "branch": "maid-dev",
+  "physics_source_commit": "05b959b72c994f4c32c95ac739380924de0e611f",
+  "context_commit": "cf0f0dd6c",
+  "toolchain": {
+    "compiler": "Apple clang 21.0.0",
+    "ROOT": "6.40.00",
+    "LHAPDF": "6.5.4",
+    "GSL": "2.8"
+  },
+  "checks": {
+    "full_make_j12": 0,
+    "incremental_build_helper": 0,
+    "fresh_zsh_setup_and_maid_test": 0,
+    "gevgen_help": 0,
+    "gmkspl_help": 1,
+    "gmkspl_help_note": "Usage path exits 1; real spline run passed.",
+    "maid_2007_2008_regression": 0,
+    "spline_generation": 0,
+    "event_generation": 0,
+    "gst_conversion": 0,
+    "gst_check": {
+      "exit_code": 0,
+      "events": 10,
+      "valid_em_res_q2_ge_0p02": 10
+    },
+    "loader_trace": "GENIE libraries loaded from local genie-dev checkout"
+  },
+  "smoke_commands": [
+    {
+      "command": [
+        "bin/gmkspl",
+        "-p",
+        "11",
+        "-t",
+        "1000010010",
+        "-e",
+        "3",
+        "-n",
+        "12",
+        "--tune",
+        "MAID07_00a_00_000",
+        "--event-generator-list",
+        "Default",
+        "--resonances",
+        "P33(1232)",
+        "--em-q2-min",
+        "0.02",
+        "-o",
+        "build/m5/maid-p33-splines.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 5.01,
+      "log": "build/m5/gmkspl-smoke.log"
+    },
+    {
+      "command": [
+        "bin/gevgen",
+        "-p",
+        "11",
+        "-t",
+        "1000010010",
+        "-e",
+        "2",
+        "-n",
+        "10",
+        "--seed",
+        "12345",
+        "--tune",
+        "MAID07_00a_00_000",
+        "--event-generator-list",
+        "Default",
+        "--resonances",
+        "P33(1232)",
+        "--em-q2-min",
+        "0.02",
+        "--cross-sections",
+        "build/m5/maid-p33-splines.xml",
+        "-o",
+        "build/m5/maid-p33-smoke"
+      ],
+      "exit_code": 0,
+      "seconds": 5.01,
+      "log": "build/m5/gevgen-smoke.log"
+    }
+  ],
+  "limitations": [
+    "Small development smoke test; not production spline accuracy or broad physics validation.",
+    "Additional external PDF sets may be required for other tunes.",
+    "M1 ignored validation tools/data were not migrated."
+  ],
+  "artifacts": [
+    {
+      "path": "setup_m5.sh",
+      "sha256": "a345da2ddca7bb02c1e2623c6b1c8c85d8c2aff7af8265a4509f010d288d6226",
+      "bytes": 993
+    },
+    {
+      "path": "build_m5.sh",
+      "sha256": "ae254a63f021f8b19456c6f8e2c470cf1971c7ca7bde9c530885bdab070f767e",
+      "bytes": 1133
+    },
+    {
+      "path": "src/make/Make.config",
+      "sha256": "aa8c4d66400a9e69e0c6de6f16638a33ae4f1e115715640e4a286aa155f7d1de",
+      "bytes": 1804
+    },
+    {
+      "path": "build/m5/configure.log",
+      "sha256": "42f316d6ad9241752a07cbc6a4b8f6b1ab6ff40a6c914db932aeb76d224d335e",
+      "bytes": 4112
+    },
+    {
+      "path": "build/m5/build-01.log",
+      "sha256": "282e347d409b24679bf27101fb77651fb9688cd9b3de6865d4d3b933609eb831",
+      "bytes": 384630
+    },
+    {
+      "path": "build/m5/helper-check.log",
+      "sha256": "d7b9b80efc0cc2e05f2438b732fab31f62e3cb128893d400851dbb4b1e02188d",
+      "bytes": 43393
+    },
+    {
+      "path": "build/m5/fresh-zsh.log",
+      "sha256": "4b5821f20861ad3baf969163a53440f2b0e368d0c338b6bd7d4b11b4129ee55d",
+      "bytes": 10179
+    },
+    {
+      "path": "build/m5/maid-test.log",
+      "sha256": "14e89258a66b42913a21584b548a1f3ac35a35399502e38b206fba38959f9a58",
+      "bytes": 10099
+    },
+    {
+      "path": "build/m5/smoke-commands.json",
+      "sha256": "1d46637445c23a0f7136d2fe262998677796898189e15806815b884d91428c8f",
+      "bytes": 1001
+    },
+    {
+      "path": "build/m5/gmkspl-smoke.log",
+      "sha256": "dd71519490667aecec005f37a8aa3ea8e1324e9d8bd8c5015b3a018c734c5a3f",
+      "bytes": 37978
+    },
+    {
+      "path": "build/m5/gevgen-smoke.log",
+      "sha256": "58025d95331f7a6639d69b1b6cbcb359f2843abf62b8e41985fb43d784ac59d6",
+      "bytes": 68391
+    },
+    {
+      "path": "build/m5/gntpc-smoke.log",
+      "sha256": "211d47eae2413add26533d6d6dd0887010e143926337c21152a25523a6a936dc",
+      "bytes": 14425
+    },
+    {
+      "path": "build/m5/gst-check.log",
+      "sha256": "3429f13e8348bfda5911fb1424f3a1a6e0aefa93134f17df1d75d0da4c69b7b1",
+      "bytes": 29
+    },
+    {
+      "path": "build/m5/runtime-libraries.log",
+      "sha256": "61e48bc19fb147ad9cce010d5e54441fc016a1ad2eb4e1a746bb4d2259296c06",
+      "bytes": 95469
+    },
+    {
+      "path": "build/m5/maid-p33-splines.xml",
+      "sha256": "7539832b2da59dd61e0bc1e247154e8c0641ea44c4a5a9e93a1897f0f2a2650d",
+      "bytes": 2404
+    },
+    {
+      "path": "build/m5/maid-p33-smoke",
+      "sha256": "aadddbd9c299eaee9d10a981bd6078679cace88213883df2078a039b7302a2b5",
+      "bytes": 68477
+    },
+    {
+      "path": "build/m5/maid-p33-smoke.gst.root",
+      "sha256": "03fffa5f626a0ad1aae5430b96a42a5a5038ce2e51a5db578a4ca1d15168c989",
+      "bytes": 22557
+    }
+  ]
+}

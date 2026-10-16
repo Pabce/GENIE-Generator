@@ -12,9 +12,10 @@ ln -sf /Users/pbarham/opt/ROOTEGPythia6/lib/libEGPythia6.dylib "$GENIE/lib/libEG
 "$GENIE/bin/gevgen" -h
 ```
 
-Set `GENIE` to the intended built checkout first. The M5 context import verified
-that both target libraries exist but did not configure/build this checkout or
-perform a runtime test. See `docs/PROJECT_CONTEXT.md` for migration status.
+Set `GENIE` to the intended built checkout first. The follow-up M5 build on
+2026-10-16 verified both links, binary startup, the MAID regression checks, and
+spline/event generation. Source `setup_m5.sh` to select this checkout; see
+`docs/PROJECT_CONTEXT.md` for commands and validation scope.
 
 ## Issue
 

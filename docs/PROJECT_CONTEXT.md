@@ -19,7 +19,63 @@ holds historical builds, validation environments, and outputs. The generic
 inter-device skill still calls the M1 the canonical hub; that does not override
 the user's choice of the M5 as primary for this project's new development.
 
-## Migration snapshot and unresolved setup
+## Current M5 development setup (2026-10-16)
+
+The M5 now runs `maid-dev`, tracking `origin/maid-dev`. The imported context is
+committed on this branch (initial context commit `cf0f0dd6c`); a preservation
+branch, `codex/m5-context-import`, also retains the original import. Local setup
+and verification documentation are committed with the build helpers. No push
+was requested. The migration table below records the earlier state, not the
+current checkout.
+
+For a fresh bash or zsh shell:
+
+```bash
+source /Users/pbarham/opt/genie-dev/setup_m5.sh
+cd "$GENIE"
+./build_m5.sh
+```
+
+`setup_m5.sh` selects this checkout's binaries, configuration, ROOT, bridge
+headers/libraries, and LHAPDF location. `build_m5.sh` performs an incremental
+12-worker build and saves timestamped logs in `build/m5/`. Set
+`GENIE_BUILD_JOBS` to change concurrency; use `./build_m5.sh --configure` to
+regenerate local configuration. Completed object files remain available after a
+failure. The install prefix is `build/m5/install`; no system installation is
+needed or performed.
+
+Verified with Apple clang 21.0.0, Homebrew ROOT 6.40.00, LHAPDF 6.5.4, GSL 2.8,
+libxml2, log4cpp, and the existing ROOTEGPythia6 bridge. Both required bridge
+symlinks exist in `lib/`. Full compilation completed successfully. Compiler and
+linker warnings remain (including the deprecated `-bind_at_load` flag); no
+physics source or XML changes were needed.
+
+Validation performed on the M5:
+
+- `gevgen -h` and `gmkspl -h` load and print usage. The latter deliberately exits
+  1 for usage in this source version; its actual spline run exits 0.
+- `make -C src/contrib/test gtestMAID2007Helicity` followed by
+  `bin/gtestMAID2007Helicity`: all MAID2007/2008 checks passed.
+- `gmkspl`: 12 knots through 3 GeV, electron on proton, `MAID07_00a_00_000`,
+  `Default` generator list, `P33(1232)` only, `--em-q2-min 0.02`.
+- `gevgen`: 10 events at 2 GeV using those splines and matching settings,
+  seed 12345; then `gntpc -f gst` conversion. ROOT confirmed 10/10 entries are
+  electromagnetic resonance events with Q2 >= 0.02 GeV2.
+- Runtime loader tracing confirmed this checkout's GENIE libraries are used.
+
+Commands, logs, splines, and ROOT smoke outputs are in `build/m5/` (ignored).
+The portable summary and hashes are in
+[the M5 build receipt](context/m5-build-2026-10-16.json). This is a development
+smoke test, not a production-precision spline or a broad physics validation.
+Additional tune-specific data, including external LHAPDF sets, may be needed
+for other workflows; only the MAID path above was exercised.
+
+The M1 and LXPLUS were not changed. These host-specific macOS setup scripts do
+not alter Linux build settings or generator physics. Historical validation tools
+that are ignored on the M1 still need a deliberate import if a task requires
+them; selecting the Git branch does not copy every M1 file.
+
+## Initial migration snapshot (before branch switch/build)
 
 The two checkouts were **not identical** when inspected:
 
@@ -37,9 +93,8 @@ The M5 already has `origin/maid-dev` at the M1 HEAD. Its current `master` HEAD i
 the merge base with that branch. Source migration can therefore use Git after
 checking fresh state; a whole-tree rsync is unnecessary. This context import did
 not switch branches, merge code, build GENIE, change remotes, or modify the M1.
-The new context files are initially uncommitted local files; include them in an
-intentional documentation commit when publishing or creating worktrees that need
-them. A new worktree does not automatically inherit uncommitted files.
+The initial import was later committed and carried onto `maid-dev`, as recorded
+above. A new worktree does not automatically inherit uncommitted files.
 
 The fork remote is `https://github.com/Pabce/GENIE-Generator` (`origin`, optional
 `.git` suffix). The M1 additionally has `upstream` pointing to
@@ -60,12 +115,11 @@ markers at that inspection. The M1 also retains a clean detached worktree at
 `/Users/pbarham/opt/genie-dev-stock-baseline`, commit `c45cc3328`. Preserve it;
 the directory name alone does not identify an upstream stock release.
 
-Before the first substantive MAID development task on the M5, reconcile/select
-the intended branch, establish its local build, and inventory any needed ignored
-M1 validation sources and data. Do not infer that a clean Git status means all
-useful local artifacts are published.
+The branch selection and local build are now complete. Inventory any needed
+ignored M1 validation sources and data before continuing a particular study.
+Do not infer that a clean Git status means all useful local artifacts are published.
 
-## Local build and runtime
+## Legacy local setup notes (from the initial import)
 
 `/Users/pbarham/opt/genie_setup.sh` exists on both Macs and was identical when
 read. It takes a checkout path as its first argument, sets `GENIE`, adjusts
@@ -73,10 +127,10 @@ read. It takes a checkout path as its first argument, sets `GENIE`, adjusts
 external-library directory. It assumes ROOT is already configured. It does not
 build or validate anything, and its legacy Pythia6 path must be checked.
 
-On the M5, `root-config` resolved to `/opt/homebrew/bin/root-config`, while
+Before the new setup, on the M5, `root-config` resolved to `/opt/homebrew/bin/root-config`, while
 `gevgen` and `gmkspl` resolved to `/usr/local/bin/`. Both bridge libraries exist
-under `/Users/pbarham/opt/ROOTEGPythia6/lib/`, but no runtime smoke test was run.
-The current M5 checkout has not been established as a working GENIE build.
+under `/Users/pbarham/opt/ROOTEGPythia6/lib/`. The follow-up build and runtime
+checks above supersede the initial unverified build status.
 
 After configuring/building the intended checkout, initialize ROOT appropriately
 and source the setup script with the checkout path. Set `GXMLPATH` deliberately
@@ -102,7 +156,7 @@ Match splines to the event-generation model, tune, probe/target, energy support,
 generator list, cuts, and selected resonances. A `Default` list can include
 additional interactions, including IMD, depending on the resolved configuration.
 
-### MAID development (M1 `maid-dev`, not current M5 `master`)
+### MAID development (`maid-dev`, now checked out on M5)
 
 The July implementation added `genie::MAIDRESPXSec/Default`, the dedicated
 `genie::MAIDRESXSecFast/Default` integrator, the MAID helicity models and RS bridge,
