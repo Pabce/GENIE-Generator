@@ -19,3 +19,6 @@ AGENTS.md
 CLAUDE.md
 build/
 src/scripts/build/ext/
+
+# Local research references: never commit convenience copies of papers.
+docs/references/*.pdf

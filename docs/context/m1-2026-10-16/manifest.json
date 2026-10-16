@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-16",
+  "source_host": "m1hub (100.64.212.65)",
+  "source_root": "/Users/pbarham/opt/genie-dev",
+  "source_head": "05b959b72c994f4c32c95ac739380924de0e611f",
+  "files": [
+    {
+      "source": "AGENTS.md",
+      "destination": "docs/context/m1-2026-10-16/M1_AGENTS.snapshot.md",
+      "bytes": 1830,
+      "sha256": "b729987ee716a27324d494b1b2471ce6c835e617084e00acfde9058a681f27bb"
+    },
+    {
+      "source": "MAID2007_IMPLEMENTATION_REPORT.md",
+      "destination": "docs/context/m1-2026-10-16/MAID2007_IMPLEMENTATION_REPORT.md",
+      "bytes": 16240,
+      "sha256": "f68693a60b191e52c866031085776503403b5e389642970d46e48b090350ef7e"
+    },
+    {
+      "source": "docs/MAID_AMPLITUDE_CONFIGURATION.md",
+      "destination": "docs/context/m1-2026-10-16/MAID_AMPLITUDE_CONFIGURATION.md",
+      "bytes": 2329,
+      "sha256": "9e2224d4ffc24bf7aec5176896accc3aa42f2803f3ec4fb81e3f7b7851f1e50f"
+    },
+    {
+      "source": "docs/handoffs/fast-gmkspl-20260617.md",
+      "destination": "docs/context/m1-2026-10-16/fast-gmkspl-20260617.md",
+      "bytes": 53630,
+      "sha256": "efade3bc557fb76d48a63118705cd003a660f35028e2b9694137d616c6d3f79e"
+    },
+    {
+      "source": "validation/maid_luis_comparison/README.md",
+      "destination": "docs/context/m1-2026-10-16/maid-luis-comparison-README.md",
+      "bytes": 4902,
+      "sha256": "546c51a0895739bf77772b43ab7c585674a5326d88dc36b5823c5750557a8183"
+    },
+    {
+      "source": "output/maid_luis_simple_width_20261015/verification.json",
+      "destination": "docs/context/m1-2026-10-16/maid-width-verification.json",
+      "bytes": 7977,
+      "sha256": "52f33ff9bfd713c6026721060ce917ec4090cf68c5bf7619712e2e4c3ed8bc0f"
+    },
+    {
+      "source": "docs/references/genie_physics_and_user_manual.pdf",
+      "destination": "docs/references/genie_physics_and_user_manual.pdf",
+      "bytes": 3773782,
+      "sha256": "42405a8eaf4daa878f04f51d2d1b2d5ec1dd81d9f3a2b038386e699f8f8e55ba"
+    },
+    {
+      "source": "docs/references/rein_sehgal_1981_neutrino_excitation_baryon_resonances.pdf",
+      "destination": "docs/references/rein_sehgal_1981_neutrino_excitation_baryon_resonances.pdf",
+      "bytes": 3365838,
+      "sha256": "20e44c3732fc08f74a0695bb477c18e47f644922487d2e66758f224385bda91a"
+    }
+  ]
+}

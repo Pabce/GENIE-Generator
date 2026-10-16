@@ -1,5 +1,21 @@
 # Pythia6 Crash Fix for genie-dev
 
+## Current setup requirement (verified against M1 on 2026-10-16)
+
+The original January fix below describes only the Pythia6 library. The working
+M1 bridge also requires `libEGPythia6.dylib`. After verifying the targets exist
+and preserving any conflicting local libraries, ensure both links are present:
+
+```bash
+ln -sf /Users/pbarham/opt/ROOTEGPythia6/lib/libPythia6.dylib "$GENIE/lib/libPythia6.dylib"
+ln -sf /Users/pbarham/opt/ROOTEGPythia6/lib/libEGPythia6.dylib "$GENIE/lib/libEGPythia6.dylib"
+"$GENIE/bin/gevgen" -h
+```
+
+Set `GENIE` to the intended built checkout first. The M5 context import verified
+that both target libraries exist but did not configure/build this checkout or
+perform a runtime test. See `docs/PROJECT_CONTEXT.md` for migration status.
+
 ## Issue
 
 genie-dev crashed with a segmentation violation during event generation, typically during hadronization or particle decay. The crash occurred randomly at different event numbers depending on the random seed.
