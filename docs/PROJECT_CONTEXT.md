@@ -77,6 +77,35 @@ them; selecting the Git branch does not copy every M1 file.
 
 ## Initial migration snapshot (before branch switch/build)
 
+### PR publication incident and recovery: 2026-10-17
+
+The M1 chat **Create upstream GitHub project** published all local branches on
+2026-10-16 at 15:30 Europe/Paris using `git push --atomic --set-upstream
+--force-with-lease=refs/heads/master:... origin --all`. This advanced
+`command-line-q2` from `e5a6e4b7cab98629cb66e6f2dd276a1d519af176` to
+`bef7393a0635b8633edb3d6a197e7097151f63b4`. Because that branch is the head of
+existing upstream PR [#492](https://github.com/GENIE-MC/Generator/pull/492),
+GitHub automatically added three previously local commits to the PR. No new PR
+was found. The added commits were `b5f0e70d5` (F), `c45cc3328` (F2), and
+`bef7393a0` (build/validation refactoring), including 442 files under `outputs/`.
+
+At the user's request, the PR branch was restored on 2026-10-17 to its exact
+pre-push tip `e5a6e4b7c` with an explicit force-with-lease, atomically preserving
+the later tip on `codex/preserve-q2-local-work-20261017` in the fork. That
+preservation branch also exists locally on both Macs. GitHub confirmed the PR
+remains open with 9 commits and 25 changed files, instead of 12 commits and 481
+files. The M1's inactive local `command-line-q2` branch was aligned with the
+restored remote after preserving its old tip; its current checkout and files
+were unchanged. The M5 MAID checkout and scientific artifacts were preserved.
+Raw before/after API and Git receipts are local to the M5 under
+`.git/pr492-retraction-20261017/`.
+
+For future migration or backup pushes, inspect PR head-branch associations and
+push explicit refs. Do not use `--all` for migration: advancing an existing PR
+head updates its review automatically. Keep exploratory work on separate
+branches. This recovery did not rewrite the fork's `master`, which had also
+been changed by the migration push, or any MAID/fast-spline development branch.
+
 The two checkouts were **not identical** when inspected:
 
 | Item | M5 | M1 |
@@ -238,3 +267,167 @@ For conversational follow-up, the M1 Codex chat **Review and address email chain
 **Create upstream GitHub project** (`01a144da-2701-76e1-9fde-722ab02de527`)
 contains the branch publication audit. Inspect fresh Git state before reusing
 their status reports; branches changed during the migration day.
+
+
+### Direct Luis numerical-table comparison: 2026-10-16
+
+The M5 comparison against Luis Alvarez Ruso's 15 October email **ficheros**
+uses `kin51v122.tar.gz`, `kin52v122.tar.gz`, `kin61v122.tar.gz`, and
+`kin62v122.tar.gz`: 13 resonance tables per kinematics, with W, W2, and
+`d2sigma/(dOmega dEprime)` in nb/sr/GeV. The scanner evaluates the supplied
+W2 grids directly, without digitization, interpolation, or fitted rescaling.
+All variants use a shared `EM-Q2-min=0` comparison override, removing the tune's
+artificial 0.02 GeV2 floor while retaining physical kinematic checks. The first
+scan with the tune-default floor is preserved under `q2min002/`.
+
+Artifacts: `output/maid_luis_tables_20261016/`; 18-page report:
+`output/pdf/maid_luis_v122_comparison.pdf`. Reproduction commands and the choice
+table are in the output `REPORT.md`; input/source hashes and grid checks are in
+`verification.json`. All 57,304 numerical reference values were checked for
+finite, nonnegative values, monotonic W, and W/W2 consistency. Fresh local
+`gtestMAID2007Helicity` passed. No production physics source or XML was changed.
+
+Full MAID widths improve RMS/peak over simple widths for all 40 supported
+individual resonance/kinematics pairs. For the sum of the ten common nonzero
+curves, full-width RMS/peak is 0.472%, 0.647%, 0.271%, 0.412% in kin51, kin52,
+kin61, kin62; simple widths give 1.674%, 1.783%, 1.183%, 2.655%.
+
+**Coverage limitation:** F35(1905), P31(1910), F37(1950) are nonzero in Luis's
+new files but zero in GENIE at positive Q2. The proton amplitude implementation
+rejects F35/F37 real-photon-only fits at positive Q2; it does not load a P31 fit.
+These channels are configured in the resonance list, so their absence is not a
+list-selection effect. They account for 3.97-6.57% of the integrated Luis sum.
+The report therefore includes both all-13 and common-10 totals. Luis's email
+specifies kinematics and units, not a complete internal model configuration;
+matching curves alone do not establish his exact settings.
+
+Local validation sources imported from M1 were preserved, and the new tools
+are `validation/maid_luis_comparison/scan_tables.cxx` and `compare_tables.py`.
+The M5 remains the execution host for this comparison. The existing LXPLUS
+checkout is on `command-line-q2` with substantial local changes; it must not be
+replaced or treated as an identical MAID build.
+
+The two new comparison tools were synced to LXPLUS at the project path above;
+SHA-256 hashes match M5. No remote physics files or binaries were changed, and
+no remote comparison was run. This receipt is saved in the output directory.
+
+
+### P11 and high-mass amplitude diagnosis: 2026-10-16
+
+Follow-up controlled diagnostics explain the P11 shape discrepancy without
+changing its MAID08 coefficients. The effective longitudinal response in Luis's
+v122 tables equals the current result times
+`q_lab(W,Q2)^2 / q_lab(M_R,Q2)^2`. This is **not** equivalent to simply replacing
+`q*(M_R)` by `q*(W)` in the denominator. It is consistent with a pole dictionary
+and a running-W scalar prefactor, but Luis's exact code path remains unconfirmed.
+The same factor explains differences in several other longitudinal channels.
+
+For P11 on W>1.12 GeV, Q2>0.03 GeV2, RMS/peak falls from 1.27-6.98% to
+0.084-0.102%; additionally setting the width pion mass to 0.138 GeV gives
+0.00011-0.00024%. The 0.138 value is inferred from the numerical agreement,
+not confirmed from Luis's input card. Full-grid metrics are also saved. A
+separate diagnostic bypass of physical checks isolates the remaining endpoint
+mismatch; it is not a generation recommendation.
+
+The MAID review arXiv:1109.6745 (Table 3 and page 12) supplies the missing states:
+F35 A12/A32=+18/-28, P31=+18/0, F37=-94/-121, in 1e-3 GeV^-1/2, with
+`exp(-2 Q2/GeV2)` and zero longitudinal amplitudes in the tested prescription.
+This published high-mass extrapolation reproduces all twelve new reference
+curves; with pion mass 0.138, interior RMS/peak is 0.00012-0.00103%.
+It is a model extrapolation, not a measured Q2-dependent fit.
+
+F35/F37 already have fit loaders: named XML Beta=2 overrides suffice. P31 needs
+one fit loader with no_fit defaults, followed by explicit opt-in XML coefficients.
+Keep default behavior and neutron assumptions separate. An off-pole longitudinal
+mode belongs in SigmaTLDirectAS; pion mass 0.138 belongs only in a named
+Luis-reproduction bundle. No production physics source or XML was changed.
+
+Artifacts: `output/maid_luis_diagnosis_20261016/REPORT.md`, diagnostic scans,
+hypothesis/decomposition metrics, and verification.json. Eight-page report:
+`output/pdf/maid_luis_p11_and_missing_resonances.pdf`. Reproducible compiled
+snapshots and a proton-amplitude wrapper are in `validation/maid_luis_diagnosis/`;
+the unmodified baseline agrees with the current GENIE scan at every point.
+
+Diagnostic tools and the analytic helper were synced to LXPLUS; SHA-256 hashes
+match M5. The physics diagnosis was run locally, with no remote model changes.
+
+
+### Shareable longitudinal comparison for Luis: 2026-10-16
+
+New controlled scans compare Luis v122 with two full-width MAID08 variants.
+Both GENIE variants include all 13 states through the same published Gaussian
+F35/P31/F37 wrapper. The only difference is the longitudinal factor
+`q_lab(W)^2/q_lab(M_R)^2`, applied to every resonance. Both use the unchanged
+GENIE width pion mass 0.13957039 GeV, existing amplitude precision, identical
+full MAID widths/poles, no RES/DIS cut, and shared artificial Q2 floor=0 with
+physical phase-space checks enabled. No production physics source/XML changed.
+
+The 16-page handoff PDF (settings, two totals, 13 individual resonance pages;
+four kinematics with difference panels on every plot) is
+`output/pdf/maid08_full_width_longitudinal_comparison_for_luis.pdf`.
+A 15-page plots-only version is
+`output/pdf/maid08_full_width_longitudinal_plots_only.pdf`.
+`output/maid_luis_longitudinal_comparison_20261016/plots_for_luis.zip` includes
+PNGs, PDFs, metrics and parameter notes. Raw scans, per-point comparisons,
+logs and input/source hashes are saved in that output directory.
+
+The comparison executes `scan_diagnosis --diagnostic high` versus
+`--diagnostic high_all_long`. Baseline matches the previous high-state scan
+exactly; changed P11 matches the prior longitudinal-only scan exactly; the three
+S12=0 high-state curves coincide between variants. Resolved cross-section
+registries are identical. Plots were rendered and visually inspected. No email
+was sent; the user intends to send the plots and ask Luis about the convention.
+
+### Updated Luis masses and coefficient-precision comparison: 2026-10-29
+
+Luis's 28 October `Re: ficheros` email (Apple Mail ID 77587) supplies four
+`kin*v123.tar.gz` archives after the requested pion/eta mass alignment to
+0.13957039/0.547 GeV. Its quoted thread also confirms on 19 October that his
+longitudinal response corresponds to the modified-L curve. A separate Luis
+input card remains unavailable.
+
+Fresh M5 scans cover all 52 tables, 57,226 reference values, and 4,402 grid
+points per variant. The v123 grids differ slightly from v122's 4,408 points;
+each GENIE comparison uses its reference's native W2 grid without interpolation.
+The two original longitudinal variants retain the previous full-width settings
+and Gaussian high-state wrapper. Production physics source/XML hashes match
+the 16 October run.
+
+For modified L, P11 interior RMS/peak drops from 0.0837-0.1022% against v122
+to 0.000115-0.000237% against v123. The three S-wave residuals remain about
+1-1.8% at maximum, normalized to each reference peak. A separately labeled
+diagnostic using the existing wrapper's four precision overrides
+(`A12(0)` 66 -> 66.4 for S11(1535), 66 -> 65.6 for S31(1620), 33 -> 33.3
+for S11(1650), and alpha_1535 1.61 -> 1.608) reduces all 52 individual
+interior RMS/peak discrepancies below 0.001%. The ten non-S curves remain
+exactly identical. These values were not fitted to v123. This supports
+coefficient rounding as the remaining S-wave cause without independently
+establishing Luis's internal settings.
+
+Interior means W>1.12 GeV and Q2>0.03 GeV2. A very-low-Q2 endpoint difference
+persists with physical checks retained: some high-state curves reach 3.125%
+full-grid RMS/peak and 100% maximum/peak. Full-grid and interior metrics are
+both retained. For the all-13 sum, precision-diagnostic interior RMS/peak is
+0.000232%, 0.000176%, 0.000266%, and 0.000331% for kin51/52/61/62.
+
+Artifacts: `output/maid_luis_v123_20261029/REPORT.md`, inputs, source snapshots,
+three fresh scan CSVs, resolved registries, metrics, plots, and provenance/hash
+receipts. Main report: `output/pdf/maid_luis_v123_comparison.pdf` (21 pages);
+bundle: `output/maid_luis_v123_20261029/plots_for_luis_v123.zip`.
+Production source/XML were unchanged; no remote build or email send was made.
+
+### 2026-12-16 · MAID08 production defaults in PR #598
+
+The isolated M5 checkout /Users/pbarham/.codex/worktrees/maid-upstream/genie-dev
+on codex/maid-upstream at bfce9ca48 is the source for GENIE-MC/Generator #598.
+G21_11m_00_000 and the RES-only MAID08_00a_00_000 both select
+MAIDRESPXSec/DirectAS-MAID2008Full. This uses MAID08, the P33-only
+sqrt(130/115) amplitude scale, FullMAID partial widths, and the W = 1.7 GeV
+join. The unjoined Luis comparison and DirectAS-MAID2007 remain selectable.
+Regenerate RES splines made with earlier defaults. The updated M5 checks and
+55-spline file are in build/maid-check/maid08/ in the PR checkout. The local
+carbon QE header overlay remains in build/maid-check/g21/qe-header-overlay.
+The 128-event test yielded 68 QE, 8 MEC, 29 RES and 23 DIS, with two missing
+ion lookups in transport. All RES events passed the selected Ws cut.
+The historical maid-dev source and LXPLUS command-line-q2 checkout remain
+separate. The latter had untracked files at all five affected paths.
